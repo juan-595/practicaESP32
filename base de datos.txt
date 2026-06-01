@@ -1,0 +1,35 @@
+no cuento con la base de datos nescesaria. 
+utilizo MySQL Workbench  
+/////////////////////////////////////////////////////////////////////////
+phpMyAdmin Database Manager Version 4.6.6
+ PHP Information Version
+
+About AppServ Version 8.6.0 for Windows
+AppServ is a merging open source software installer package for Windows includes :
+
+Apache Web Server Version 2.4.25
+PHP Script Language Version 5.6.30 & 7.1.1
+MySQL Database Version 5.7.17
+phpMyAdmin Database Manager Version 4.6.6
+/////////////////////////////////////////////////////////////////////////////////////
+Servidor de base de datos
+Servidor: localhost via TCP/IP
+Tipo de servidor: MySQL
+Versión del servidor: 5.7.17-log - MySQL Community Server (GPL)
+Versión del protocolo: 10
+Usuario: root@localhost
+Conjunto de caracteres del servidor: UTF-8 Unicode (utf8)
+Servidor web
+Apache/2.4.25 (Win32) OpenSSL/1.0.2j PHP/7.1.1
+Versión del cliente de base de datos: libmysql - mysqlnd 5.0.12-dev - 20150407 - $Id: b396954eeb2d1d9ed7902b8bae237b287f21ad9e $
+extensión PHP: mysqliDocumentación curlDocumentación mbstringDocumentación
+Versión de PHP: 7.1.1
+phpMyAdmin
+Acerca de esta versión: 4.6.6
+Documentación
+Página oficial de phpMyAdmin
+Contribuir
+Obtener soporte
+Lista de cambios
+Licencia
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////

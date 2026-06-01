@@ -1,0 +1,134 @@
+=================================================================================
+CODIGO ORIGINAL Y CODIGO MEJORADO CON WIFI/HTTP PARA TU ESP32
+=================================================================================
+
+Tu codigo original lee correctamente el sensor DHT11 y muestra los datos en el Monitor Serial.
+Como nos indicaste que no deseas modificar tu ESP32 fisico en este momento, he dejado este 
+archivo de texto editado con el codigo mejorado como REFERENCIA y DOCUMENTACION para que lo 
+puedas usar en el futuro cuando desees automatizar el envio de datos desde el ESP32 via WiFi.
+
+---------------------------------------------------------------------------------
+OPCION A: Tu codigo actual (Solo puerto Serial - USB)
+---------------------------------------------------------------------------------
+Este es el codigo que ya tienes subido a tu placa y que lee la temperatura cada 2 segundos:
+
+#include "DHT.h"
+#define DHTPIN 2
+#define DHTTYPE DHT11
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(115200);
+  Serial.println("Iniciando sensor DHT11...");
+  dht.begin();
+}
+
+void loop() {
+  delay(2000);
+  float hum = dht.readHumidity();
+  float temp = dht.readTemperature();
+  if (isnan(hum) || isnan(temp)) {
+    Serial.println("Error leyendo el DHT11");
+    return;
+  }
+  Serial.print("Temperatura: ");
+  Serial.print(temp);
+  Serial.print(" °C | Humedad: ");
+  Serial.print(hum);
+  Serial.println(" %");
+}
+
+---------------------------------------------------------------------------------
+OPCION B: Codigo Mejorado con WiFi y envio HTTP (Para el futuro)
+---------------------------------------------------------------------------------
+Cuando desees que tu ESP32 envie de forma automatica la temperatura a tu laptop a traves
+de tu red WiFi, puedes copiar, configurar y pegar este codigo en tu Arduino IDE:
+
+#include <WiFi.h>
+#include <HTTPClient.h>
+#include "DHT.h"
+
+// 1. Configuracion del sensor DHT11
+#define DHTPIN 2
+#define DHTTYPE DHT11
+DHT dht(DHTPIN, DHTTYPE);
+
+// 2. Configuracion de tu Red WiFi local
+const char* ssid = "TU_NOMBRE_DE_WIFI";
+const char* password = "TU_CONTRASEÑA_DE_WIFI";
+
+// 3. Configuracion del Servidor Local (Tu Laptop)
+// IMPORTANTE: Reemplaza "192.168.X.X" por la IP local de tu laptop en la red wifi.
+// Puedes averiguar tu IP abriendo la consola de comandos de Windows (cmd) y escribiendo: ipconfig
+const char* serverIp = "192.168.1.50"; 
+
+// 4. ID de Ubicacion asignado en la Base de Datos (ejemplo: 1 para Sala de Estar)
+const int ubicacionId = 1;
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+  
+  // Conectandose a la red WiFi
+  Serial.print("Conectandose a: ");
+  Serial.println(ssid);
+  WiFi.begin(ssid, password);
+  
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  
+  Serial.println("");
+  Serial.println("¡WiFi Conectado!");
+  Serial.print("Direccion IP del ESP32: ");
+  Serial.println(WiFi.localIP());
+}
+
+void loop() {
+  // Esperar 10 segundos entre cada medicion/envio para no saturar el servidor
+  delay(10000);
+
+  float hum = dht.readHumidity();
+  float temp = dht.readTemperature();
+
+  if (isnan(hum) || isnan(temp)) {
+    Serial.println("Error leyendo el DHT11");
+    return;
+  }
+
+  Serial.print("Temperatura: ");
+  Serial.print(temp);
+  Serial.print(" °C | Humedad: ");
+  Serial.print(hum);
+  Serial.println(" %");
+
+  // Si esta conectado a WiFi, enviar los datos al servidor local
+  if (WiFi.status() == WL_CONNECTED) {
+    HTTPClient http;
+    
+    // Estructuramos la URL para llamar al endpoint 'insertar.php' usando peticion GET
+    // Ejemplo: http://192.168.1.50/CN.ESP32/insertar.php?ubi=1&tem=25.4
+    String url = "http://" + String(serverIp) + "/CN.ESP32/insertar.php?ubi=" + String(ubicacionId) + "&tem=" + String(temp);
+    
+    Serial.print("Enviando datos a: ");
+    Serial.println(url);
+    
+    http.begin(url);
+    int httpResponseCode = http.GET();
+    
+    if (httpResponseCode > 0) {
+      String response = http.getString();
+      Serial.print("Respuesta del servidor: ");
+      Serial.println(response);
+    } else {
+      Serial.print("Error al enviar HTTP GET: ");
+      Serial.println(httpResponseCode);
+    }
+    
+    http.end();
+  } else {
+    Serial.println("Error: Conexion WiFi perdida.");
+  }
+}
