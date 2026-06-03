@@ -3,8 +3,8 @@
     
     //1. configura la conexion
     $host="localhost";
-    $db = 'temperaturasejem';
-    $user = 'root';
+    $db = 'temperaturas23060053'; // anterior: temperaturasejem
+    $user = 'phpmyadmin'; // anterior: root.
     $pass = 'rootroot';
     $charset = 'utf8mb4';
 
@@ -17,21 +17,25 @@
     try {
         $pdo = new PDO($dsn, $user, $pass, $options);
 
-        // Validar si la ubicación ya existe (columna ubucaciones en tabla ubicaciones)
-        $stm = $pdo->prepare("SELECT idubicaciones FROM ubicaciones WHERE ubucaciones=?");
-        $stm->execute([$lug]);
-        if ($row = $stm->fetch( )) { 
-            echo "El lugar ya existe en la bd con ID: " . $row["idubicaciones"];
+       
+        $stm = $pdo->prepare("SELECT idlugares FROM lugares WHERE idlugares=?");
+        $stm->execute([$cor, $pas]);
+        while ($row = $stm->fetch( )) { 
+            echo "El lugar ya existe en la bd";
             exit;
         }
+         $sql = "INSERT INTO lugares (lugaresdescripcion) VALUES (?)";
+            $stmt = $pdo->prepare($sql);
 
-        // Insertar en la tabla real de la base de datos (ubicaciones)
-        $sql = "INSERT INTO ubicaciones (ubucaciones) VALUES (?)";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([$lug]);
+
+            $stmt->execute([$lug]);
         
-        echo "Datos insertados correctamente";
-        exit;
+            echo "Datos insertados correctamente";
+            exit;
+       // if ($si==0) {
+        //    echo "El lugar no existe en la bd";
+
+       // }
 
     } catch (PDOException $e) {
         throw new PDOException($e->getMessage(), (int)$e->getCode());
