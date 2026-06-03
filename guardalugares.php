@@ -4,8 +4,8 @@
     //1. configura la conexion
     $host="localhost";
     $db = 'temperaturas23060053'; // anterior: temperaturasejem
-    $user = 'phpmyadmin'; // anterior: root.
-    $pass = 'rootroot';
+    $user = 'user23060053'; // anterior: root.
+    $pass = 'J.san0053';
     $charset = 'utf8mb4';
 
     $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
